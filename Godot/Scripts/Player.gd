@@ -39,6 +39,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+func apply_touch_look(relative: Vector2) -> void:
+\trotate_y(-relative.x * look_sensitivity)
+\tpitch = clamp(pitch - relative.y * look_sensitivity, -1.35, 1.35)
+\tcamera.rotation.x = pitch
+
 func _physics_process(delta: float) -> void:
 	var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if touch_move.length() > 0.05:
