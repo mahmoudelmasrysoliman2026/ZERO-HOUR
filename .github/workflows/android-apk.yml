@@ -1,0 +1,31 @@
+name: ZERO HOUR Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: Unity
+          targetPlatform: Android
+          buildsPath: Builds
+          buildName: ZERO-HOUR
+          androidAppBundle: false
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZERO-HOUR-Android-APK
+          path: Unity/Builds/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
