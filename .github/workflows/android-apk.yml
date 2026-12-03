@@ -18,6 +18,7 @@ jobs:
         with:
           projectPath: Unity
           targetPlatform: Android
+          buildMethod: ZeroHour.Editor.ZeroHourAndroidBuild.BuildAndroidApk
           buildsPath: Builds
           buildName: ZERO-HOUR
           androidAppBundle: false
