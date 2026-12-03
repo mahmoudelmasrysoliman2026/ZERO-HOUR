@@ -34,12 +34,13 @@ jobs:
 
       - name: Import project and build debug APK
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /github/home/.android/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           set -eux
           mkdir -p Godot/build
+          test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
           godot --headless --path Godot --editor --quit
           godot --headless --verbose --path Godot --export-debug "Android" Godot/build/ZERO-HOUR.apk
           test -s Godot/build/ZERO-HOUR.apk
