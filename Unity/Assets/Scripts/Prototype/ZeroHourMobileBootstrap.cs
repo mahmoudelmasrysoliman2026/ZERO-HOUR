@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using ZeroHour.Progression;
 using ZeroHour.Updates;
 
@@ -146,6 +147,9 @@ namespace ZeroHour.Prototype
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvasObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             canvasObject.AddComponent<GraphicRaycaster>();
+            var eventSystemObject = new GameObject("EventSystem");
+            eventSystemObject.AddComponent<EventSystem>();
+            eventSystemObject.AddComponent<StandaloneInputModule>();
             statusText = MakeText(canvas.transform, "ZERO HOUR  |  تدريب  |  ذخيرة: 30", 22,
                 new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -35), new Vector2(700, 60));
             MakeText(canvas.transform, "اسحب يسار الشاشة للحركة • اسحب يمينًا للتصويب • اضغط لإطلاق النار",
