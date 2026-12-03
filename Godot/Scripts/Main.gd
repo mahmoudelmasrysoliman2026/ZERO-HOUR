@@ -4,6 +4,7 @@ var player: ZeroHourPlayer
 var progression: ZeroHourProgression
 var hud_label: Label
 var target_count := 5
+var held_directions := {"left": false, "right": false, "forward": false, "back": false}
 
 func _ready() -> void:
 	_setup_input()
@@ -82,6 +83,17 @@ func _spawn_player() -> void:
 	player = ZeroHourPlayer.new()
 	player.position = Vector3(0, 1.1, 10)
 	add_child(player)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag and player:
+		player.apply_touch_look(event.relative)
+
+func _set_direction(name: String, pressed: bool) -> void:
+	held_directions[name] = pressed
+	player.touch_move = Vector2(
+		float(held_directions["right"]) - float(held_directions["left"]),
+		float(held_directions["back"]) - float(held_directions["forward"])
+	).normalized()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
