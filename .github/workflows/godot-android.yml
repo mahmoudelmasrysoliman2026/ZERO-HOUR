@@ -1,0 +1,39 @@
+name: ZERO HOUR Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [godot-prototype]
+    paths:
+      - "Godot/**"
+      - ".github/workflows/godot-android.yml"
+
+jobs:
+  android:
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+
+      - name: Import project and build debug APK
+        run: |
+          mkdir -p Godot/build
+          godot --headless --path Godot --editor --quit
+          godot --headless --path Godot --export-debug "Android" Godot/build/ZERO-HOUR.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZERO-HOUR-Android-APK
+          path: Godot/build/ZERO-HOUR.apk
+          if-no-files-found: error
+          retention-days: 14
