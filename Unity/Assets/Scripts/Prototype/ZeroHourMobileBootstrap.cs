@@ -20,6 +20,7 @@ namespace ZeroHour.Prototype
         private Text statusText;
         private Transform hudRoot;
         private Vector2 moveTouch;
+        private Vector2 moveStart;
         private int moveFinger = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -54,11 +55,10 @@ namespace ZeroHour.Prototype
                 Touch t = Input.GetTouch(0);
                 if (t.position.x < Screen.width * 0.48f)
                 {
-                    if (t.phase == TouchPhase.Began) moveFinger = t.fingerId;
+                    if (t.phase == TouchPhase.Began) { moveFinger = t.fingerId; moveStart = t.position; }
                     if (t.fingerId == moveFinger)
                     {
-                        Vector2 origin = t.position - t.deltaPosition;
-                        moveTouch = Vector2.ClampMagnitude((t.position - origin) / 100f, 1f);
+                        moveTouch = Vector2.ClampMagnitude((t.position - moveStart) / 100f, 1f);
                         x = moveTouch.x;
                         z = moveTouch.y;
                         if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
