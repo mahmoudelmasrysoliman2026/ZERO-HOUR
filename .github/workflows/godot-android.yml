@@ -13,38 +13,73 @@ jobs:
     runs-on: ubuntu-22.04
     container:
       image: barichello/godot-ci:4.3
+    env:
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configure Godot export templates and Android SDK
+      - name: Configure and validate Godot Android toolchain
+        shell: bash
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/
+          set -euxo pipefail
+          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates" "$HOME/.android"
+
+          # The container image ships the matching Godot 4.3 export templates
+          # and Android toolchain under /root. Copy its defaults into the
+          # HOME actually used by the GitHub Actions container.
           if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot/. ~/.config/godot/
+            cp -a /root/.config/godot/. "$HOME/.config/godot/"
           fi
           if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+            mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+            cp -a /root/.local/share/godot/export_templates/4.3.stable/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           fi
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+          # Set explicit editor paths. Godot stores these per-user, not in project.godot.
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          EOF
+
+          if [ ! -s "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
+
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -d "$ANDROID_HOME/platforms/android-33"
+          test -d "$ANDROID_HOME/build-tools/33.0.2"
+          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          java -version
+          godot --version
+          ls -la "$HOME/.config/godot"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable" | head
 
       - name: Import project and build debug APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /github/home/.android/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        shell: bash
         run: |
-          set -eux
+          set -euxo pipefail
           mkdir -p Godot/build
           test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
           godot --headless --path Godot --editor --quit
           godot --headless --verbose --path Godot --export-debug "Android" Godot/build/ZERO-HOUR.apk
           test -s Godot/build/ZERO-HOUR.apk
           file Godot/build/ZERO-HOUR.apk
+          unzip -t Godot/build/ZERO-HOUR.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
