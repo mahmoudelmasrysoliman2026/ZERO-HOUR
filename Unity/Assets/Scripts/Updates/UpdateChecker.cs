@@ -16,7 +16,7 @@ namespace ZeroHour.Updates
 
     public class UpdateChecker : MonoBehaviour
     {
-        [SerializeField] private string manifestUrl = "https://mahmoudelmasrysoliman2026.github.io/ZERO-HOUR/updates/android.json";
+        [SerializeField] private string manifestUrl = "https://mahmoudelmasrysoliman2026.github.io/ZERO-HOUR/Unity/updates/android.json";
         [SerializeField] private string currentVersion = "0.1.0";
 
         public event Action<GameUpdateManifest> UpdateAvailable;
