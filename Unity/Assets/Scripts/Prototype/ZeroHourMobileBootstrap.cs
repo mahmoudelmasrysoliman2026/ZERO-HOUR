@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using ZeroHour.Progression;
+using ZeroHour.Updates;
 
 namespace ZeroHour.Prototype
 {
@@ -35,6 +36,8 @@ namespace ZeroHour.Prototype
             BuildArena();
             BuildPlayer();
             BuildHud();
+            var updater = gameObject.AddComponent<UpdateChecker>();
+            updater.UpdateAvailable += ShowUpdateNotice;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
@@ -194,6 +197,14 @@ namespace ZeroHour.Prototype
             RefreshHud();
         }
 
+        private void ShowUpdateNotice(GameUpdateManifest manifest)
+        {
+            if (statusText != null)
+                statusText.text = "تحديث جديد: " + manifest.version + " — افتح صفحة الإصدار للتحديث";
+            if (!string.IsNullOrWhiteSpace(manifest.storeUrl))
+                Application.OpenURL(manifest.storeUrl);
+        }
+
         private void RefreshHud()
         {
             if (statusText != null) statusText.text = "ZERO HOUR  |  تدريب  |  ذخيرة: " + ammo;
@@ -209,13 +220,5 @@ namespace ZeroHour.Prototype
             return go;
         }
 
-        private class TrainingTarget : MonoBehaviour
-        {
-            public void Hit()
-            {
-                if (PlayerProgression.Instance != null) PlayerProgression.Instance.AddExperience(10);
-                transform.position = new Vector3(Random.Range(-12f, 12f), 0.8f, Random.Range(5f, 15f));
-            }
-        }
     }
 }
