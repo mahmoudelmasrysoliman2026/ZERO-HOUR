@@ -107,6 +107,20 @@ func _build_hud() -> void:
 	hud_label.add_theme_color_override("font_color", Color(0.92, 0.82, 0.52))
 	hud_label.add_theme_font_size_override("font_size", 18)
 	panel.add_child(hud_label)
+	var move_specs := [
+		["left", "◀", Vector2(28, 570)],
+		["right", "▶", Vector2(168, 570)],
+		["forward", "▲", Vector2(98, 500)],
+		["back", "▼", Vector2(98, 640)]
+	]
+	for spec in move_specs:
+		var move_button := Button.new()
+		move_button.text = spec[1]
+		move_button.size = Vector2(64, 64)
+		move_button.position = spec[2]
+		move_button.button_down.connect(_set_direction.bind(spec[0], true))
+		move_button.button_up.connect(_set_direction.bind(spec[0], false))
+		layer.add_child(move_button)
 	var fire_button := Button.new()
 	fire_button.text = "FIRE"
 	fire_button.size = Vector2(120, 64)
