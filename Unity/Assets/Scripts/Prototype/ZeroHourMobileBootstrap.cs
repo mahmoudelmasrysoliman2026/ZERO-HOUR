@@ -18,6 +18,7 @@ namespace ZeroHour.Prototype
         private float pitch;
         private int ammo = 30;
         private Text statusText;
+        private Transform hudRoot;
         private Vector2 moveTouch;
         private int moveFinger = -1;
 
@@ -141,6 +142,7 @@ namespace ZeroHour.Prototype
         {
             var canvasObject = new GameObject("ZERO HOUR HUD");
             var canvas = canvasObject.AddComponent<Canvas>();
+            hudRoot = canvasObject.transform;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvasObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             canvasObject.AddComponent<GraphicRaycaster>();
@@ -201,8 +203,11 @@ namespace ZeroHour.Prototype
         {
             if (statusText != null)
                 statusText.text = "تحديث جديد: " + manifest.version + " — افتح صفحة الإصدار للتحديث";
-            if (!string.IsNullOrWhiteSpace(manifest.storeUrl))
-                Application.OpenURL(manifest.storeUrl);
+            if (hudRoot != null)
+            {
+                Button update = MakeButton(hudRoot, "تحديث الآن", new Vector2(0.5f, 0.18f));
+                update.onClick.AddListener(() => UpdateChecker.OpenStoreOrDownload(manifest));
+            }
         }
 
         private void RefreshHud()
